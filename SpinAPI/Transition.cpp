@@ -305,9 +305,13 @@ namespace SpinAPI
 	// Other public methods
 	// -----------------------------------------------------
 	// Returns the name of the Transition object
-	std::string Transition::Name() const
+	std::string Transition::Name(bool debug) const
 	{
-		return this->properties->Name();
+		//if target is nullptr just return the name of the transition, otherwise return the name in the form "source.transition.target"
+		if (this->target == nullptr || debug == false)
+			return this->properties->Name();
+		else
+			return this->system->Name() + "." + this->properties->Name() + "." + this->target->Name();
 	}
 
 	// Returns the source system
@@ -325,6 +329,9 @@ namespace SpinAPI
 	// Returns the rate
 	double Transition::Rate() const
 	{
+		//if not active return 0
+		if (this->Active == false)
+			return 0.0;
 		return this->rate;
 	}
 

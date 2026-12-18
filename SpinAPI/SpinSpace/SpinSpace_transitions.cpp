@@ -745,7 +745,7 @@ namespace SpinAPI
 	bool CreationOperator(const transition_ptr &_transition, const SpinSpace &_sourceSpace, const SpinSpace &_targetSpace, arma::sp_cx_mat &_out, bool _useSuperoperatorSpace)
 	{
 		// Make sure that we have a valid transition object, with a target system specified
-		if (_transition == nullptr || !_transition->IsValid() || _transition->TargetState() == nullptr || _transition->IsActive() == false)
+		if (_transition == nullptr || !_transition->IsValid() || _transition->TargetState() == nullptr)
 			return false;
 
 		// Get a Hilbert space state vector of both the source state and the target state

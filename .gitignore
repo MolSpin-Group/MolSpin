@@ -61,3 +61,6 @@ makefile
 
 # Project documentation is maintained locally and is not part of big_merge-1.
 /docs/
+
+*.msd
+

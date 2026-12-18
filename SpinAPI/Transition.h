@@ -57,7 +57,7 @@ namespace SpinAPI
 		const Transition &operator=(const Transition &); // Copy-assignment
 
 		// Name and validation
-		std::string Name() const;
+		std::string Name(bool debug = false) const;
 		bool Validate(const std::vector<std::shared_ptr<SpinAPI::SpinSystem>> &_systems); // A validation method that gets the state_ptrs from the systems
 		bool IsValid() const;
 		bool HasTrajectory() const;

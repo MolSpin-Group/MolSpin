@@ -259,7 +259,7 @@ namespace RunSection
 								arma::sp_cx_mat C;
 								if (!SpinAPI::CreationOperator((*t), *(j->second), *(i->second), C, true))
 								{
-									this->Log() << "ERROR: Failed to obtain matrix representation of the creation operator for transition \"" << (*t)->Name() << "\"!" << std::endl;
+									this->Log() << "ERROR: Failed to obtain matrix representation of the creation operator for transition \"" << (*t)->Name(true) << "\"!" << std::endl;
 									//return false;
 								}
 								// Put it into the total Liouvillian:
