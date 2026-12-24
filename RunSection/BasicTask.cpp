@@ -190,7 +190,9 @@ namespace RunSection
 					(*j)->SetTrajectoryStep(this->runsection.settings->TrajectoryStep());
 				}
 
-				(*j)->SetActive(false);
+				// Pulsed objects start switched off; the pulse sequence switches them on during their window
+				if ((*j)->GetPulsed())
+					(*j)->SetActive(false);
 			}
 
 			// Prepare Transition objects
@@ -208,7 +210,9 @@ namespace RunSection
 					(*j)->SetTrajectoryStep(this->runsection.settings->TrajectoryStep());
 				}
 
-				(*j)->SetActive(false);
+				// Pulsed transitions start switched off and are switched on by the pulse sequence; tasks without pulse sequences keep them on at full rate
+				if ((*j)->GetPulsed())
+					(*j)->SetActive(!this->UsesPulseSequences());
 			}
 
 			// Prepare Spin objects
@@ -786,6 +790,13 @@ namespace RunSection
 		// -----------------------------------------------------
 		// Set the time and trajectory step on all relevant objects
 		this->ResetTimeAndTrajectoryStep();
+
+		// Pulsed transitions are always on in tasks that do not evaluate pulse sequences
+		if (!this->UsesPulseSequences())
+			for (const auto &system : this->runsection.systems)
+				for (const auto &transition : system->Transitions())
+					if (transition->GetPulsed())
+						this->Log() << "WARNING: Transition \"" << transition->Name() << "\" in SpinSystem \"" << system->Name() << "\" is pulsed, but task \"" << this->Name() << "\" does not evaluate pulse sequences. Its duration is ignored and it is active at full rate for the whole calculation." << std::endl;
 
 		// Store current value of ActionScalars used by the task
 		for (auto i = this->usedScalars.begin(); i != this->usedScalars.end(); i++)

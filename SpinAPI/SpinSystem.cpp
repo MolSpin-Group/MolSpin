@@ -802,7 +802,7 @@ namespace SpinAPI
 		for (auto i = this->transitions.cbegin(); i != this->transitions.cend(); i++)
 		{
 			state_ptr tmp = nullptr;
-			std::cout << " - " << (*i)->Name() << " (rate: " << (*i)->Rate() << ", source: ";
+			std::cout << " - " << (*i)->Name() << " (rate: " << (*i)->Rate(true) << ", source: ";
 			if ((tmp = (*i)->SourceState()) != nullptr)
 			{
 				std::cout << tmp->Name();

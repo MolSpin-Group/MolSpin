@@ -326,11 +326,11 @@ namespace SpinAPI
 		return this->target;
 	}
 
-	// Returns the rate
-	double Transition::Rate() const
+	// Returns the instantaneous rate: a pulsed transition contributes nothing outside its pulse window.
+	// Pass _nominal = true to get the stored (maximum) rate of a pulsed transition regardless of its on/off state.
+	double Transition::Rate(bool _nominal) const
 	{
-		//if not active return 0
-		if (this->Active == false)
+		if (this->Pulsed && !this->Active && !_nominal)
 			return 0.0;
 		return this->rate;
 	}

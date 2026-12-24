@@ -1949,6 +1949,42 @@ bool test_spinapi_pulse_sequence_operator_preserves_system_index()
 }
 //////////////////////////////////////////////////////////////////////////////
 
+// Pulsed transitions must switch off when their window ends, even when the
+// next step follows with no gap or the step is the last one in the sequence.
+// Non-pulsed transitions are unaffected by SetActive(false).
+bool test_spinapi_pulse_sequence_transition_on_off()
+{
+	auto spin = std::make_shared<SpinAPI::Spin>("E", "type=electron;spin=1/2;");
+	auto t1 = std::make_shared<SpinAPI::Transition>("T1", "rate=2;duration=1;", nullptr);
+	auto t2 = std::make_shared<SpinAPI::Transition>("T2", "rate=3;duration=1;", nullptr);
+	SpinAPI::Transition plain("plain", "rate=4;", nullptr);
+	t1->SetValid(true);
+	t2->SetValid(true);
+	plain.SetActive(false);
+
+	std::vector<SpinAPI::pulse_ptr> pulses;
+	std::vector<SpinAPI::interaction_ptr> interactions;
+	std::vector<SpinAPI::transition_ptr> transitions{t1, t2};
+	auto seq = std::make_shared<SpinAPI::PulseSequence>("seq", "offset=0;sequence=T1,tau,T2,tau;tau=0;");
+	if (!seq->ParsePulseSequence(pulses, interactions, transitions))
+		return false;
+
+	auto space = std::make_shared<SpinAPI::SpinSpace>(spin);
+	space->UseSuperoperatorSpace(true);
+	arma::cx_vec rho(space->SpaceDimensions(), arma::fill::zeros);
+	auto rates_at = [&](double time) {
+		SpinAPI::GetPulseOperator({{seq, space}}, rho, time);
+		return std::make_pair(t1->Rate(), t2->Rate());
+	};
+
+	bool isCorrect = equal_double(plain.Rate(), 4.0) && equal_double(t1->Rate(true), 2.0);
+	isCorrect &= rates_at(0.5) == std::make_pair(2.0, 0.0); // T1 window
+	isCorrect &= rates_at(1.5) == std::make_pair(0.0, 3.0); // T2 window directly after T1
+	isCorrect &= rates_at(2.5) == std::make_pair(0.0, 0.0); // past the end of the sequence
+	return isCorrect;
+}
+//////////////////////////////////////////////////////////////////////////////
+
 // Tests an Interaction object with a broadband time-dependent field.
 // DEPENDENCY NOTE: ObjectParser
 bool test_spinapi_interaction_field_broadband()
@@ -3813,6 +3849,7 @@ void AddSpinAPITests(std::vector<test_case> &_cases)
 	_cases.push_back(test_case("SpinAPI::Pulse group preserves spin name case", test_spinapi_pulse_group_preserves_spin_name_case));
 	_cases.push_back(test_case("SpinAPI::PulseSequence preserves object name case", test_spinapi_pulse_sequence_preserves_object_name_case));
 	_cases.push_back(test_case("SpinAPI::PulseSequence preserves multi-system operator index", test_spinapi_pulse_sequence_operator_preserves_system_index));
+	_cases.push_back(test_case("SpinAPI::PulseSequence switches pulsed transitions on and off", test_spinapi_pulse_sequence_transition_on_off));
 	_cases.push_back(test_case("SpinAPI::Interaction BroadbandField", test_spinapi_interaction_field_broadband));
 	_cases.push_back(test_case("SpinAPI::Interaction OUGeneralField", test_spinapi_interaction_field_ornsteinuhlenbeck));
 	_cases.push_back(test_case("SpinAPI::Interaction MonochromaticTensor", test_spinapi_interaction_tensor_monochromatic));

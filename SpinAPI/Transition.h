@@ -68,7 +68,7 @@ namespace SpinAPI
 		}
 
 		// Public property methods
-		double Rate() const;
+		double Rate(bool _nominal = false) const; // Instantaneous rate (0 for a pulsed transition outside its pulse window); _nominal = true gives the stored rate
 		TransitionType Type() const;
 		std::shared_ptr<SpinSystem> System() const;
 		std::shared_ptr<SpinSystem> Target() const;

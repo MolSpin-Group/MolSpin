@@ -39,6 +39,7 @@ namespace RunSection
 	protected:
 		bool RunLocal() override;
 		bool Validate() override;
+		bool UsesPulseSequences() const override { return true; }
 
 	public:
 		// Constructors / Destructors

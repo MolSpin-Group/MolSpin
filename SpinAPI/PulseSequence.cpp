@@ -184,15 +184,9 @@ namespace SpinAPI
             if (pulse != nullptr)
                 pulse_duration = (pulse->Type() == SpinAPI::PulseType::InstantPulse) ? 0.0 : pulse->Pulsetime();
             else if(interaction != nullptr)
-            {
                 pulse_duration = interaction->ActiveTime();
-                //interaction->SetActive(false);
-            }
             else if(transition != nullptr)
-            {
                 pulse_duration = transition->ActiveTime();
-                //transition->SetActive(false);
-            }
             else
                 return {SequenceObject(), 0.0};
 
@@ -217,18 +211,26 @@ namespace SpinAPI
             }
 
             if (abs_time >= track_time && abs_time < (track_time + gap_duration))
-            {
-                if (transition)
-                    transition->SetActive(false);
-                else if(interaction)
-                    interaction->SetActive(false);
                 return {SequenceObject(), 0.0 };
-            }
 
             track_time += gap_duration;
         }
 
         return {SequenceObject(), 0.0 };
+    }
+
+    // Switches off every pulsed Interaction/Transition in this sequence. The on/off state is
+    // derived from the current time alone: switch everything off, then switch the active step on.
+    void PulseSequence::DeactivatePulsedObjects()
+    {
+        for (auto &step : this->sequence)
+        {
+            auto[pulse, interaction, transition] = std::get<0>(step).get();
+            if (interaction != nullptr)
+                interaction->SetActive(false);
+            if (transition != nullptr)
+                transition->SetActive(false);
+        }
     }
 
     const PulseSequence PulseSequence::operator=(const PulseSequence &seq)
@@ -294,6 +296,10 @@ namespace SpinAPI
         std::vector<arma::sp_cx_mat> pulses = {};
         std::vector<unsigned int> active_seq = {};
         unsigned int idx = 0;
+        // Reset all pulsed objects first (across every sequence, in case one object appears in several),
+        // so that a step whose window has ended is switched off even without a gap after it
+        for(const auto &seq : sequences)
+            seq.first->DeactivatePulsedObjects();
         for(const auto &seq : sequences)
         {
             pulses.push_back(arma::sp_cx_mat(seq.second->SpaceDimensions(),seq.second->SpaceDimensions()));

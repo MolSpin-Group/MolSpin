@@ -404,7 +404,7 @@ namespace RunSection::General::HS
 		double maximumRate = 0.0;
 		for (const auto &transition : system->Transitions())
 			if (transition != nullptr && transition->SourceState() != nullptr)
-				maximumRate = std::max(maximumRate, transition->Rate());
+				maximumRate = std::max(maximumRate, transition->Rate(true));
 		const double denominator = 1.0 - std::exp(-plan.totalTime * maximumRate);
 		if (!(denominator > 0.0) || !std::isfinite(denominator))
 		{

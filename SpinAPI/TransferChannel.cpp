@@ -401,13 +401,13 @@ namespace SpinAPI
             {
                 if (kind == "constant" || kind == "static")
                 {
-                    if (!FiniteNonNegative(transition->Rate()))
+                    if (!FiniteNonNegative(transition->Rate(true)))
                     { error = "constant transfer rate must be finite and non-negative"; return false; }
-                    profile = std::make_shared<ConstantTimeProfile>(transition->Rate());
+                    profile = std::make_shared<ConstantTimeProfile>(transition->Rate(true));
                 }
                 else if (kind == "gaussian")
                 {
-                    double center = 0.0, fwhm = 0.0, peak = transition->Rate();
+                    double center = 0.0, fwhm = 0.0, peak = transition->Rate(true);
                     bool haveCenter = props && (props->Get("pulsecenter", center) || props->Get("center", center));
                     bool haveFwhm = props && (props->Get("pulsefwhm", fwhm) || props->Get("fwhm", fwhm));
                     bool havePeak = props && (props->Get("peakrate", peak) || props->Get("peak_rate", peak));
@@ -423,7 +423,7 @@ namespace SpinAPI
                 }
                 else if (kind == "rectangular" || kind == "square")
                 {
-                    double start = 0.0, end = 0.0, value = transition->Rate();
+                    double start = 0.0, end = 0.0, value = transition->Rate(true);
                     if (!(props && (props->Get("pulsestart", start) || props->Get("start", start))) ||
                         !(props && (props->Get("pulseend", end) || props->Get("end", end))))
                     { error = "rateprofile=rectangular requires pulsestart and pulseend"; return false; }

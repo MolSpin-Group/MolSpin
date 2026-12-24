@@ -85,6 +85,7 @@ namespace RunSection
 		virtual bool RunLocal() = 0; // Normal run method for a single workstation
 		virtual bool RunMPI();		 // MPI run method to use on a supercomputer cluster (not required to be implemented)
 		virtual bool Validate() = 0; // Method to validate the task, i.e. to check that it has the required parameters etc.
+		virtual bool UsesPulseSequences() const { return false; } // Tasks that drive pulse sequences override this; otherwise pulsed transitions stay off
 		
 		bool propogator_cached;
 		virtual void SelectPropagator(std::string str); //Method to choose the Propagator for timeevo tasks

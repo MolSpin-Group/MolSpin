@@ -237,7 +237,7 @@ namespace RunSection::General::Log
                     << ", source=" << (transition->SourceState() ? transition->SourceState()->Name() : std::string("<none>"))
                     << ", target system=" << (transition->Target() ? transition->Target()->Name() : std::string("<terminal>"))
                     << ", target state=" << (transition->TargetState() ? transition->TargetState()->Name() : std::string("<none>"))
-                    << ", rate=" << std::setprecision(10) << transition->Rate()
+                    << ", rate=" << std::setprecision(10) << transition->Rate(true)
                     << ", reaction operator=" << ReactionTypeName(transition->GetReactionOperatorType())
                     << "." << std::endl;
             }

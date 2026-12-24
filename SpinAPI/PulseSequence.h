@@ -94,7 +94,8 @@ namespace SpinAPI
         auto cend() const noexcept { return sequence.cend(); }
 
         bool ParsePulseSequence(std::vector<pulse_ptr>&, std::vector<interaction_ptr>&, std::vector<transition_ptr>&);
-        std::pair<SequenceObject, double> GetActivePulseAtTime(double abs_time) const;
+        std::pair<SequenceObject, double> GetActivePulseAtTime(double abs_time) const; // Pure lookup; does not change on/off state
+        void DeactivatePulsedObjects();                                                // Switches off all pulsed Interactions/Transitions in the sequence
 
     private:
         std::vector<RunSection::NamedActionScalar> CreateActionScalars(const std::string&);

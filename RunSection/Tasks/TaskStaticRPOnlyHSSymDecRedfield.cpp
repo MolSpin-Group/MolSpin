@@ -84,7 +84,7 @@ namespace RunSection
 				if (transitions.size() > 0)
 				{
 					// Use the value of the first transition object found
-					krate = transitions[0]->Rate();
+					krate = transitions[0]->Rate(true);
 					this->Log() << "Using rate constant from first transition object (\"" << transitions[0]->Name() << "\") in the SpinSystem \"" << (*i)->Name() << "\"!\nFound rate constant value: " << krate << std::endl;
 				}
 				else

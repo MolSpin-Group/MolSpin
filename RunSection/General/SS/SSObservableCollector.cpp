@@ -136,7 +136,7 @@ namespace RunSection::General::SS
                 observable.label=system->Name()+"."+transition->Name()+
                     (plan.calculation==SSCalculation::TimeIntegrated?".yield":".flux");
                 observable.op=std::move(projector);
-                observable.scale=transition->Rate();
+                observable.scale=transition->Rate(true);
                 labels.push_back(observable.label);
                 observables.push_back(std::move(observable));
             }
